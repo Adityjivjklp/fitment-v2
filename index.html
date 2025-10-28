@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional FASTag Bill Generation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section, .bill-section {
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #1a73e8;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 22px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #1a73e8;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #1a73e8 0%, #0d62d9 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(26, 115, 232, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(26, 115, 232, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            box-shadow: 0 4px 6px rgba(108, 117, 125, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 6px 12px rgba(108, 117, 125, 0.3);
+        }
+        
+        .bill-container {
+            background-color: white;
+            border: 1px solid #eaeaea;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bill-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #1a73e8, #0d47a1);
+        }
+        
+        .bank-logo {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            max-width: 140px;
+            max-height: 70px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        
+        .bill-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-top: 20px;
+        }
+        
+        .bill-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a73e8;
+            margin-bottom: 5px;
+        }
+        
+        .bill-subtitle {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .bill-details {
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .bill-details p {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .bill-details strong {
+            color: #555;
+        }
+        
+        .bill-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a73e8;
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bill-section-title i {
+            font-size: 18px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 14px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .total-row {
+            font-weight: bold;
+            background-color: #f8f9fa;
+            border-top: 2px solid #eaeaea;
+        }
+        
+        .total-row td {
+            font-size: 16px;
+            color: #1a73e8;
+        }
+        
+        .signature-area {
+            margin-top: 40px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .signature-line {
+            display: inline-block;
+            width: 250px;
+            border-bottom: 1px solid #333;
+            margin-top: 60px;
+        }
+        
+        .signature-label {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .note {
+            font-size: 14px;
+            color: #666;
+            margin-top: 15px;
+            font-style: italic;
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #1a73e8;
+        }
+        
+        .bank-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .bank-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 12px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: calc(25% - 15px);
+        }
+        
+        .bank-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+        
+        .bank-option.selected {
+            border-color: #1a73e8;
+            background-color: #f0f7ff;
+            box-shadow: 0 5px 10px rgba(26, 115, 232, 0.2);
+        }
+        
+        .bank-logo-preview {
+            width: 80px;
+            height: 40px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        
+        .bank-name {
+            font-size: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .watermark {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.05;
+            font-size: 80px;
+            font-weight: bold;
+            color: #1a73e8;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-active {
+            background-color: #e6f4ea;
+            color: #137333;
+        }
+        
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            
+            .form-section, .action-buttons {
+                display: none;
+            }
+            
+            .bill-section {
+                margin-bottom: 0;
+            }
+            
+            .btn {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .bill-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .bank-option {
+                width: calc(50% - 15px);
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-receipt"></i> FASTag Bill Generation</h1>
+            <p class="subtitle">Professional bill generation for FASTag services</p>
+        </header>
+        
+        <div class="content">
+            <section class="form-section">
+                <h2><i class="fas fa-edit"></i> FASTag Application Form</h2>
+                <form id="fastagForm">
+                    <div class="form-group">
+                        <label for="bankSelect">Select Bank</label>
+                        <select id="bankSelect" required>
+                            <option value="">-- Select Bank --</option>
+                            <option value="indusind">IndusInd Bank</option>
+                            <option value="bajaj">Bajaj Pay</option>
+                            <option value="sbi">State Bank of India (SBI)</option>
+                            <option value="idfc">IDFC FIRST BANK</option>
+                            <option value="hdfc">HDFC Bank</option>
+                            <option value="icici">ICICI Bank</option>
+                            <option value="axis">Axis Bank</option>
+                        </select>
+                        
+                        <div class="bank-options" id="bankOptions">
+                            <div class="bank-option" data-bank="indusind">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA4MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzAwMDBGRiIvPgo8dGV4dCB4PSI0MCIgeT0iMjUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkluZHVzSW5kPC90ZXh0Pgo8L3N2Zz4K" alt="IndusInd Bank" class="bank-logo-preview">
+                                <span class="bank-name">IndusInd</span>
+                            </div>
+                            <div class="bank-option" data-bank="bajaj">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA4MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iI0ZGN0MwMCIvPgo8dGV4dCB4PSI0MCIgeT0iMjUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJhamFqIFBheTwvdGV4dD4KPC9zdmc+Cg==" alt="Bajaj Pay" class="bank-logo-preview">
+                                <span class="bank-name">Bajaj Pay</span>
+                            </div>
+                            <div class="bank-option" data-bank="sbi">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA4MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzJCNzVCMCIvPgo8dGV4dCB4PSI0MCIgeT0iMjUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNCSTwvdGV4dD4KPC9zdmc+Cg==" alt="SBI" class="bank-logo-preview">
+                                <span class="bank-name">SBI</span>
+                            </div>
+                            <div class="bank-option" data-bank="idfc">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA4MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iI0U2MDAyRiIvPgo8dGV4dCB4PSI0MCIgeT0iMjUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPklERkMgRklSU1Q8L3RleHQ+Cjwvc3ZnPgo=" alt="IDFC FIRST BANK" class="bank-logo-preview">
+                                <span class="bank-name">IDFC FIRST</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fitmentChallanNumber">Fitment Challan Number</label>
+                            <input type="text" id="fitmentChallanNumber" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="dateTime">Date & Time</label>
+                            <input type="datetime-local" id="dateTime" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="currentBalance">Current Balance (₹)</label>
+                            <input type="number" id="currentBalance" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="securityDeposit">Security Deposit (₹)</label>
+                            <input type="number" id="securityDeposit" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tagCost">Tag Cost and Processing (₹)</label>
+                            <input type="number" id="tagCost" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="finalAmount">Final Amount (₹)</label>
+                            <input type="number" id="finalAmount" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vehicleRegNumber">Vehicle Registration Number</label>
+                            <input type="text" id="vehicleRegNumber" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="chassisNo">Chassis No</label>
+                            <input type="text" id="chassisNo" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="engineNo">Engine No</label>
+                        <input type="text" id="engineNo" required>
+                    </div>
+                    
+                    <button type="submit" class="btn"><i class="fas fa-file-invoice"></i> Generate Bill</button>
+                </form>
+            </section>
+            
+            <section class="bill-section hidden" id="billSection">
+                <h2><i class="fas fa-receipt"></i> FASTag Bill</h2>
+                <div class="bill-container">
+                    <div class="watermark">FASTag</div>
+                    <img id="billBankLogo" class="bank-logo" src="" alt="Bank Logo">
+                    
+                    <div class="bill-header">
+                        <div class="bill-title">Proof of Fitment of FASTag</div>
+                        <div class="bill-subtitle">Official Receipt and Confirmation</div>
+                    </div>
+                    
+                    <div class="bill-details">
+                        <div>
+                            <p><strong>Fitment Challan Number:</strong> <span id="billChallanNumber"></span></p>
+                            <p><strong>Date & Time:</strong> <span id="billDateTime"></span></p>
+                            <p><strong>Status:</strong> <span class="status-badge status-active">Active</span></p>
+                        </div>
+                        <div>
+                            <p><strong>Bank:</strong> <span id="billBankName"></span></p>
+                            <p><strong>Transaction ID:</strong> <span id="billTransactionId"></span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="bill-section-title"><i class="fas fa-money-bill-wave"></i> COST BREAKUP</div>
+                    <table>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                        <tr>
+                            <td>CURRENT BALANCE</td>
+                            <td id="billCurrentBalance"></td>
+                        </tr>
+                        <tr>
+                            <td>SECURITY DEPOSIT</td>
+                            <td id="billSecurityDeposit"></td>
+                        </tr>
+                        <tr>
+                            <td>TAG COST AND PROCESSING</td>
+                            <td id="billTagCost"></td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>FINAL AMOUNT</td>
+                            <td id="billFinalAmount"></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="bill-section-title"><i class="fas fa-car"></i> VEHICLE DETAILS</div>
+                    <table>
+                        <tr>
+                            <th>Description</th>
+                            <th>Details</th>
+                        </tr>
+                        <tr>
+                            <td>Vehicle Registration Number</td>
+                            <td id="billVehicleRegNumber"></td>
+                        </tr>
+                        <tr>
+                            <td>Chassis No</td>
+                            <td id="billChassisNo"></td>
+                        </tr>
+                        <tr>
+                            <td>Engine No</td>
+                            <td id="billEngineNo"></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="note">
+                        <i class="fas fa-info-circle"></i> Either Vehicle Registration Number or Chassis Number is mandatory information to be provided on the challan.
+                    </div>
+                    <div class="note">
+                        <i class="fas fa-exclamation-triangle"></i> Vehicle owner shall be responsible for affixing FASTag applied through online channels.
+                    </div>
+                    
+                    <div class="signature-area">
+                        <div class="signature-line"></div>
+                        <p class="signature-label">Stamp & Signature of Dealer/Agent or Signature of Customer</p>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="printBtn"><i class="fas fa-print"></i> Print Bill</button>
+                    <button class="btn" id="shareBtn"><i class="fas fa-share-alt"></i> Share with Customer</button>
+                    <button class="btn btn-secondary" id="newBillBtn"><i class="fas fa-plus"></i> Create New Bill</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date and time
+            const now = new Date();
+            const formattedDateTime = now.toISOString().slice(0, 16);
+            document.getElementById('dateTime').value = formattedDateTime;
+            
+            // Generate a random transaction ID
+            function generateTransactionId() {
+                return 'TXN' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            }
+            
+            // Bank selection
+            const bankOptions = document.querySelectorAll('.bank-option');
+            const bankSelect = document.getElementById('bankSelect');
+            
+            bankOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    bankOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Update select value
+                    bankSelect.value = this.dataset.bank;
+                });
+            });
+            
+            // Update visual selection when dropdown changes
+            bankSelect.addEventListener('change', function() {
+                bankOptions.forEach(opt => {
+                    opt.classList.remove('selected');
+                    if (opt.dataset.bank === this.value) {
+                        opt.classList.add('selected');
+                    }
+                });
+            });
+            
+            // Auto-calculate final amount
+            document.getElementById('currentBalance').addEventListener('input', calculateFinalAmount);
+            document.getElementById('securityDeposit').addEventListener('input', calculateFinalAmount);
+            document.getElementById('tagCost').addEventListener('input', calculateFinalAmount);
+            
+            function calculateFinalAmount() {
+                const currentBalance = parseFloat(document.getElementById('currentBalance').value) || 0;
+                const securityDeposit = parseFloat(document.getElementById('securityDeposit').value) || 0;
+                const tagCost = parseFloat(document.getElementById('tagCost').value) || 0;
+                
+                const finalAmount = currentBalance + securityDeposit + tagCost;
+                document.getElementById('finalAmount').value = finalAmount;
+            }
+            
+            // Form submission
+            document.getElementById('fastagForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const bankValue = document.getElementById('bankSelect').value;
+                const challanNumber = document.getElementById('fitmentChallanNumber').value;
+                const dateTime = document.getElementById('dateTime').value;
+                const currentBalance = document.getElementById('currentBalance').value;
+                const securityDeposit = document.getElementById('securityDeposit').value;
+                const tagCost = document.getElementById('tagCost').value;
+                const finalAmount = document.getElementById('finalAmount').value;
+                const vehicleRegNumber = document.getElementById('vehicleRegNumber').value;
+                const chassisNo = document.getElementById('chassisNo').value;
+                const engineNo = document.getElementById('engineNo').value;
+                
+                // Validate bank selection
+                if (!bankValue) {
+                    alert('Please select a bank');
+                    return;
+                }
+                
+                // Format date for display
+                const dateObj = new Date(dateTime);
+                const formattedDate = dateObj.toLocaleDateString('en-GB');
+                const formattedTime = dateObj.toLocaleTimeString('en-GB');
+                
+                // Get bank details
+                const bankDetails = getBankDetails(bankValue);
+                
+                // Populate bill
+                document.getElementById('billBankLogo').src = bankDetails.logo;
+                document.getElementById('billBankLogo').alt = bankDetails.name;
+                document.getElementById('billBankName').textContent = bankDetails.name;
+                document.getElementById('billChallanNumber').textContent = challanNumber;
+                document.getElementById('billDateTime').textContent = `${formattedDate} ${formattedTime}`;
+                document.getElementById('billTransactionId').textContent = generateTransactionId();
+                document.getElementById('billCurrentBalance').textContent = `₹${parseFloat(currentBalance).toLocaleString('en-IN')}`;
+                document.getElementById('billSecurityDeposit').textContent = `₹${parseFloat(securityDeposit).toLocaleString('en-IN')}`;
+                document.getElementById('billTagCost').textContent = `₹${parseFloat(tagCost).toLocaleString('en-IN')}`;
+                document.getElementById('billFinalAmount').textContent = `₹${parseFloat(finalAmount).toLocaleString('en-IN')}`;
+                document.getElementById('billVehicleRegNumber').textContent = vehicleRegNumber;
+                document.getElementById('billChassisNo').textContent = chassisNo;
+                document.getElementById('billEngineNo').textContent = engineNo;
+                
+                // Show bill section
+                document.getElementById('billSection').classList.remove('hidden');
+                
+                // Scroll to bill
+                document.getElementById('billSection').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Print button functionality - FIXED (only changed this part)
+            document.getElementById('printBtn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Share button functionality
+            document.getElementById('shareBtn').addEventListener('click', function() {
+                // Create a temporary element to hold the bill content
+                const billContent = document.querySelector('.bill-container').innerHTML;
+                
+                // Create a Blob with the bill content
+                const blob = new Blob([`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>FASTag Bill</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            .bill-container { max-width: 800px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; }
+                            .bank-logo { max-width: 120px; }
+                            .bill-title { text-align: center; color: #1a73e8; font-size: 24px; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+                            .note { font-style: italic; margin-top: 10px; }
+                            .signature-area { margin-top: 40px; text-align: center; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="bill-container">
+                            ${billContent}
+                        </div>
+                    </body>
+                    </html>
+                `], { type: 'text/html' });
+                
+                // Create a URL for the Blob
+                const url = URL.createObjectURL(blob);
+                
+                // Create a temporary link to download the bill
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'FASTag-Bill.html';
+                document.body.appendChild(a);
+                a.click();
+                
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+                
+                alert('Bill has been downloaded and is ready to share with the customer!');
+            });
+            
+            // New bill button
+            document.getElementById('newBillBtn').addEventListener('click', function() {
+                document.getElementById('billSection').classList.add('hidden');
+                document.getElementById('fastagForm').reset();
+                
+                // Reset bank selection
+                bankOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                // Reset date to current
+                const now = new Date();
+                const formattedDateTime = now.toISOString().slice(0, 16);
+                document.getElementById('dateTime').value = formattedDateTime;
+                
+                // Scroll to form
+                document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Helper function to get bank details
+            function getBankDetails(bankCode) {
+                const banks = {
+                    'indusind': {
+                        name: 'IndusInd Bank',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iIzAwMDBGRiIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkluZHVzSW5kIEJhbms8L3RleHQ+Cjwvc3ZnPgo='
+                    },
+                    'bajaj': {
+                        name: 'Bajaj Pay',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iI0ZGN0MwMCIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJhamFqIFBheTwvdGV4dD4KPC9zdmc+Cg=='
+                    },
+                    'sbi': {
+                        name: 'State Bank of India',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iIzJCNzVCMCIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNCSTwvdGV4dD4KPC9zdmc+Cg=='
+                    },
+                    'idfc': {
+                        name: 'IDFC FIRST BANK',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iI0U2MDAyRiIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPklERkMgRklSU1QgQkFOSzwvdGV4dD4KPC9zdmc+Cg=='
+                    },
+                    'hdfc': {
+                        name: 'HDFC Bank',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iIzAwNkYzQiIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkhERkMgQmFuazwvdGV4dD4KPC9zdmc+Cg=='
+                    },
+                    'icici': {
+                        name: 'ICICI Bank',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iI0YwODAwRiIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPklDSUMJIENhbms8L3RleHQ+Cjwvc3ZnPgo='
+                    },
+                    'axis': {
+                        name: 'Axis Bank',
+                        logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiB2aWV3Qm94PSIwIDAgMTQwIDcwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iI0Q0MjcwRiIvPgo8dGV4dCB4PSI3MCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkF4aXMgQmFuazwvdGV4dD4KPC9zdmc+Cg=='
+                    }
+                };
+                
+                return banks[bankCode] || { name: 'Bank', logo: '' };
+            }
+        });
+    </script>
+</body>
+</html>
